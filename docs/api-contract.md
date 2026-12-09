@@ -41,7 +41,5 @@ Templates are SFace 128-float vectors (`model_version = "sface-2021dec"`, OpenCV
 alignment** (YuNet detection → `FaceRecognizerSF.alignCrop` → `feature`). The Connector refuses to apply
 templates whose `model_version` differs from its own.
 
-## Not yet in the real HRMS
-Everything above, plus the nine tables, consent, enrollment and the HR screens (PRD sections 8 and 10), still
-has to be built on the HRMS side. Existing tables to extend: `RawAttendancePunch`, `DailyAttendanceRecord`,
-`ShiftPolicy`, `AttendanceRegularization`, `AuditLog`.
+## Status in the real HRMS
+Implemented on the HRMS branch `feature/face-attendance` (not merged or deployed yet). See `hrms-integration.md`.
