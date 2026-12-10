@@ -77,3 +77,25 @@ def test_enroll_folder_with_real_models(store, tmp_path):
     # re-running with replace keeps 2; without replace it appends
     enroll_folder(store, folder, replace=False)
     assert len(store.templates()["EMP023"]["templates"]) == 4
+
+
+def test_api_client_tries_ipv4_before_broken_ipv6(monkeypatch):
+    """DNS gives an unreachable IPv6 address first (common with Cloudflare); we must not wait on it."""
+    import socket
+    import time
+    from connector import api_client
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    port = srv.getsockname()[1]
+    infos = [(socket.AF_INET6, socket.SOCK_STREAM, 0, "", ("2001:db8::1", port, 0, 0)),
+             (socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", port))]
+    monkeypatch.setattr(api_client.socket, "getaddrinfo", lambda *a, **k: list(infos))
+    t = time.time()
+    s = api_client._create_connection(("hrms.example", port), 30)
+    assert s.getpeername()[0] == "127.0.0.1"
+    assert time.time() - t < 2
+    s.close()
+    srv.close()
+    conn = api_client._HTTPSConnection("hrms.example", 443)
+    assert conn._create_connection is api_client._create_connection
