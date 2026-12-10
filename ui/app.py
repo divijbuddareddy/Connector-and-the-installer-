@@ -59,6 +59,15 @@ class App(tk.Tk):
                   foreground="#666").grid(row=6, column=0, columnspan=2, sticky="w", padx=8, pady=12)
 
     def do_pair(self):
+        # Check we can save BEFORE using the one-time setup key, or the key is spent for nothing.
+        try:
+            self.store.set("write_check", 1)
+        except Exception as e:  # noqa: BLE001
+            return messagebox.showerror(
+                "Cannot save settings",
+                f"This window cannot write to the Connector's data folder:\n{self.store.path.parent}\n\n{e}\n\n"
+                "Reinstall the Connector, or ask IT to give 'Users' modify rights on that folder. "
+                "Your setup key was NOT used.")
         try:
             r = ApiClient(self.v_server.get().strip()).pair(self.v_company.get().strip(), self.v_key.get().strip(),
                                                            self.v_pc.get().strip())
@@ -66,8 +75,14 @@ class App(tk.Tk):
             return messagebox.showerror("Could not connect", f"The HRMS refused this setup key.\n{e}")
         except Exception as e:  # noqa: BLE001
             return messagebox.showerror("Could not connect", f"Cannot reach the HRMS address.\n{e}")
-        self.store.save_pairing(self.v_server.get().strip(), self.v_company.get().strip(), self.v_pc.get().strip(),
-                                r["connector_id"], r["token"])
+        try:
+            self.store.save_pairing(self.v_server.get().strip(), self.v_company.get().strip(),
+                                    self.v_pc.get().strip(), r["connector_id"], r["token"])
+        except Exception as e:  # noqa: BLE001
+            return messagebox.showerror(
+                "Connected, but not saved",
+                f"The HRMS accepted the key but this PC could not save it:\n{e}\n\n"
+                "In the HRMS, disconnect the new connector, fix the folder rights, and use a new setup key.")
         self.v_key.set("")
         self.refresh()
         messagebox.showinfo("Connected", "This PC is now connected to your HRMS.")

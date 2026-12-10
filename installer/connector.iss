@@ -26,11 +26,18 @@ CloseApplications=yes
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion createallsubdirs
 
+[Dirs]
+; Shared by the service (SYSTEM) and the settings window (the logged-in user): both must write.
+Name: "{commonappdata}\FaceAttendanceConnector"; Permissions: users-modify
+
 [Icons]
 Name: "{group}\{#AppName} settings"; Filename: "{app}\FaceConnectorSettings.exe"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 
 [Run]
+; Repair rights on files an older version (or the service) already created, e.g. connector.db-wal.
+; *S-1-5-32-545 = the local "Users" group in any Windows language.
+Filename: "{sys}\icacls.exe"; Parameters: """{commonappdata}\FaceAttendanceConnector"" /grant *S-1-5-32-545:(OI)(CI)M /T /C /Q"; Flags: runhidden; StatusMsg: "Setting folder rights..."
 ; Register the service, make it start at boot, restart it after a crash (CON-14), start it.
 Filename: "{app}\{#SvcExe}"; Parameters: "--startup auto install"; Flags: runhidden; StatusMsg: "Installing service..."
 Filename: "{sys}\sc.exe"; Parameters: "failure FaceAttendanceConnector reset= 86400 actions= restart/5000/restart/5000/restart/30000"; Flags: runhidden
