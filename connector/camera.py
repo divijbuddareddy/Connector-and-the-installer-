@@ -1,5 +1,6 @@
 """Camera sources and the capture thread (CON-03, CON-04, CON-14)."""
 import os
+import sys
 import threading
 import time
 from typing import Callable, Optional
@@ -28,11 +29,21 @@ def source_target(cam: dict):
                           int(cam.get("channel", 1)))
 
 
+def usb_backend() -> int:
+    """OpenCV capture backend for USB / built-in webcams on this OS."""
+    if sys.platform == "win32":
+        return cv2.CAP_DSHOW
+    if sys.platform == "darwin":
+        return cv2.CAP_AVFOUNDATION
+    if sys.platform.startswith("linux"):
+        return cv2.CAP_V4L2
+    return cv2.CAP_ANY
+
+
 def open_capture(cam: dict) -> cv2.VideoCapture:
     target = source_target(cam)
     if isinstance(target, int):
-        backend = cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_ANY
-        return cv2.VideoCapture(target, backend)
+        return cv2.VideoCapture(target, usb_backend())
     if str(target).lower().startswith("rtsp"):
         return cv2.VideoCapture(target, cv2.CAP_FFMPEG)
     return cv2.VideoCapture(target)
@@ -41,7 +52,7 @@ def open_capture(cam: dict) -> cv2.VideoCapture:
 def list_usb_cameras(max_index: int = 5) -> list:
     found = []
     for i in range(max_index):
-        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_ANY)
+        cap = cv2.VideoCapture(i, usb_backend())
         if cap.isOpened():
             ok, _ = cap.read()
             if ok:

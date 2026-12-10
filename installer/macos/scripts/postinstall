@@ -1,0 +1,20 @@
+#!/bin/sh
+# Start the background service for the logged-in user now (it also starts at every login),
+# keep the Mac awake on power, and open the settings window.
+PLIST=/Library/LaunchAgents/online.automationlabs.faceconnector.plist
+APP="/Applications/Face Attendance Connector.app"
+
+chown root:wheel "$PLIST"
+chmod 644 "$PLIST"
+
+# Attendance silently stops if the Mac sleeps (PRD risk: PC sleeping). Only on AC power.
+pmset -c sleep 0 2>/dev/null || true
+
+USER_NAME="$(stat -f%Su /dev/console)"
+if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
+    UID_NUM="$(id -u "$USER_NAME")"
+    launchctl bootstrap "gui/$UID_NUM" "$PLIST" 2>/dev/null || \
+        launchctl kickstart -k "gui/$UID_NUM/online.automationlabs.faceconnector" 2>/dev/null || true
+    launchctl asuser "$UID_NUM" sudo -u "$USER_NAME" open "$APP" 2>/dev/null || true
+fi
+exit 0

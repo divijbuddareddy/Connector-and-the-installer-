@@ -1,0 +1,16 @@
+#!/bin/sh
+# "remove" keeps the data folder (queued events, settings) like the Windows uninstaller.
+# "purge" (apt purge face-attendance-connector) deletes everything.
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    rm -f /usr/bin/face-attendance-connector
+    if command -v systemctl >/dev/null && [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/face-attendance-connector
+    if getent passwd faceconn >/dev/null; then deluser --system faceconn >/dev/null || true; fi
+    if getent group faceconn >/dev/null; then delgroup --system faceconn >/dev/null || true; fi
+fi
+exit 0

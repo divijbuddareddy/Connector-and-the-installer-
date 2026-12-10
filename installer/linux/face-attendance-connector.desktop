@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Face Attendance Connector
+Comment=Connect this PC and its door cameras to the HRMS
+Exec=/opt/face-attendance-connector/face-attendance-connector
+Icon=camera-web
+Terminal=false
+Categories=Office;Utility;

@@ -1,0 +1,81 @@
+# Builds the Linux (.deb) and macOS (.pkg) installers on GitHub's own machines,
+# so no Ubuntu PC or Mac is needed. Runs only when started by hand:
+#   GitHub > Actions > "Build Linux and Mac installers" > Run workflow
+# The files appear under "Artifacts" at the bottom of the finished run.
+name: Build Linux and Mac installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number"
+        default: "0.2.0"
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Ubuntu (.deb, x86_64)
+    # 22.04: the package then also runs on 24.04 and newer
+    runs-on: ubuntu-22.04
+    env:
+      CONNECTOR_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tools
+        run: sudo apt-get update && sudo apt-get install -y python3-venv python3-tk dpkg-dev
+      - name: Tests
+        run: |
+          python3 -m venv build/venv-test
+          build/venv-test/bin/pip install -q -r requirements.txt pytest
+          build/venv-test/bin/python scripts/download_models.py
+          build/venv-test/bin/python -m pytest -q
+      - name: Build .deb
+        run: bash installer/linux/build_deb.sh
+      - name: Install it and check the service starts
+        run: |
+          sudo apt-get install -y ./dist/face-attendance-connector_*.deb
+          sleep 5
+          systemctl is-active face-attendance-connector
+          sudo -u faceconn FACECONN_HOME=/var/lib/face-attendance-connector face-attendance-connector list
+          sudo journalctl -u face-attendance-connector --no-pager | tail -20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: face-attendance-connector-linux-x86_64
+          path: dist/*.deb
+
+  mac:
+    name: macOS (.pkg, ${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14      # Apple Silicon (M1/M2/M3/M4)
+            arch: arm64
+          - runner: macos-15-intel   # Intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      CONNECTOR_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: |
+          python -m venv build/venv-test
+          build/venv-test/bin/pip install -q -r requirements.txt pytest
+          build/venv-test/bin/python scripts/download_models.py
+          build/venv-test/bin/python -m pytest -q
+      - name: Build .pkg
+        run: PYTHON=python bash installer/macos/build_pkg.sh
+      - name: Install it and check the program runs
+        run: |
+          sudo installer -pkg dist/FaceAttendanceConnector-*.pkg -target /
+          "/Applications/Face Attendance Connector.app/Contents/MacOS/face-attendance-connector" list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: face-attendance-connector-mac-${{ matrix.arch }}
+          path: dist/*.pkg
