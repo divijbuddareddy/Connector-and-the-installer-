@@ -1,7 +1,7 @@
 ; Inno Setup 6 script. Build after PyInstaller:  iscc installer\connector.iss
 ; Produces dist\FaceAttendanceConnector-Setup.exe
 #define AppName "Face Attendance Connector"
-#define AppVersion "0.2.0"
+#define AppVersion "0.1.0"
 #define SrcDir "..\dist\FaceAttendanceConnector"
 #define SvcExe "FaceConnectorService.exe"
 

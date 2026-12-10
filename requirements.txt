@@ -2,5 +2,3 @@ opencv-python>=4.9
 numpy>=1.26
 psutil>=5.9
 pywin32>=306; sys_platform == "win32"
-# Linux / macOS: encrypts the local database secrets (Windows uses DPAPI instead)
-cryptography>=42; sys_platform != "win32"

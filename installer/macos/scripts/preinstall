@@ -1,9 +1,0 @@
-#!/bin/sh
-# Stop a running older version before its files are replaced.
-LABEL=online.automationlabs.faceconnector
-USER_NAME="$(stat -f%Su /dev/console)"
-if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
-    UID_NUM="$(id -u "$USER_NAME")"
-    launchctl bootout "gui/$UID_NUM/$LABEL" 2>/dev/null || true
-fi
-exit 0

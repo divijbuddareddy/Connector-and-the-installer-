@@ -2,8 +2,6 @@
 Test + door area, Status. Talks to the same local database as the service."""
 import base64
 import re
-import sqlite3
-import sys
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -289,7 +287,7 @@ class App(tk.Tk):
 
     # ---------- 3. Status ----------
     def _build_status(self):
-        self.lbl_status = ttk.Label(self.tab_status, text="", justify="left", font=("TkDefaultFont", 10))
+        self.lbl_status = ttk.Label(self.tab_status, text="", justify="left", font=("Segoe UI", 10))
         self.lbl_status.pack(anchor="w", padx=12, pady=12)
         ttk.Label(self.tab_status, text="No faces or names are shown here.", foreground="#666").pack(anchor="w", padx=12)
 
@@ -318,19 +316,7 @@ class App(tk.Tk):
 
 
 def main():
-    try:
-        store = Store()
-    except (PermissionError, sqlite3.OperationalError) as e:
-        root = tk.Tk()
-        root.withdraw()
-        hint = ""
-        if sys.platform.startswith("linux"):
-            hint = ("\n\nOn Linux your user must be in the 'faceconn' group. Run:\n"
-                    "  sudo usermod -aG faceconn $USER\nthen log out and log back in.")
-        messagebox.showerror("Face Attendance Connector",
-                             f"Cannot open the Connector's data folder:\n{e}{hint}")
-        return
-    App(store).mainloop()
+    App().mainloop()
 
 
 if __name__ == "__main__":

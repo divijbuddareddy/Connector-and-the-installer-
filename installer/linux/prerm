@@ -1,9 +1,0 @@
-#!/bin/sh
-set -e
-if command -v systemctl >/dev/null && [ -d /run/systemd/system ]; then
-    systemctl stop face-attendance-connector.service || true
-    if [ "$1" = "remove" ]; then
-        systemctl disable face-attendance-connector.service >/dev/null || true
-    fi
-fi
-exit 0

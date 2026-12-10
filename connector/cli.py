@@ -97,12 +97,6 @@ def cmd_run(a, store):
     from .runner import run_forever
     setup_logging()
     stop = threading.Event()
-    # systemd (Linux) and launchd (macOS) stop the service with SIGTERM: finish cleanly
-    # so queued events are flushed to the database.
-    import signal
-    for sig in ("SIGTERM", "SIGHUP"):
-        if hasattr(signal, sig):
-            signal.signal(getattr(signal, sig), lambda *_: stop.set())
     path = store.path
     store.close()
     try:

@@ -1,5 +1,0 @@
-# Scripts and service files run on Linux / macOS: always LF, even when checked out on Windows
-*.sh                text eol=lf
-installer/linux/*   text eol=lf
-installer/macos/**  text eol=lf
-*.spec              text eol=lf
